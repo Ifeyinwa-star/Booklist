@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
-const Book = require('./booklist');
+const Book = require('./booklist'); // ✅ correct import
 
 const app = express();
 const PORT = 3000;
@@ -41,6 +41,27 @@ app.get('/books', async (req, res) => {
     const books = await Book.find();
     res.json(books);
   } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch books.' });
+  }
+});
+
+// ✅ Search books by title or author
+app.get('/books/search', async (req, res) => {
+  const { title, author } = req.query;
+  try {
+    const { title, author } = req.query;
+    const query = {};
+
+    if (title) 
+      query.title = { $regex: title, $options: 'i' };
+  
+    if (author) 
+      query.author = { $regex: author, $options: 'i' };
+
+    const results = await Book.find(query);
+    res.json(results);
+  } catch (err) {
+    console.error('Search error:', err.message);
     res.status(500).json({ error: 'Failed to fetch books.' });
   }
 });
